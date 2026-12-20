@@ -919,7 +919,7 @@ function Contact() {
                 <div className="flex items-start gap-4">
                   <Phone size={18} className="mt-0.5 text-gold/70" weight="duotone" />
                   <div>
-                    <p className="text-sm text-white/50">董事</p>
+                    <p className="text-sm text-white/50">電話</p>
                     <a
                       href={"tel:+852" + "8435 1288".replace(" ", "")}
                       className="text-sm font-medium text-white transition-colors hover:text-gold-light"
@@ -940,16 +940,6 @@ function Contact() {
                     </a>
                   </div>
                 </div>
-              </div>
-            </FadeUp>
-
-            <FadeUp delay={0.2}>
-              <div className="space-y-5 text-sm leading-relaxed text-white/50">
-                <p>
-                  <span className="font-semibold text-white">Chan Chun Wai</span>
-                  <br />
-                  董事
-                </p>
               </div>
             </FadeUp>
           </div>

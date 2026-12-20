@@ -99,10 +99,6 @@ const faqSchema = {
         latitude: 22.3072,
         longitude: 114.2529,
       },
-      founder: {
-        "@type": "Person",
-        name: "Chan Chun Wai",
-      },
       knowsAbout: [
         "Interior Design",
         "Contracting",
