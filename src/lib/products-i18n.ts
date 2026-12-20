@@ -28,6 +28,10 @@ export type ProductsUi = {
   servicesTitle: string;
   paintsKicker: string;
   paintsTitle: string;
+  paintPreviewHint: string;
+  paintPreviewCaption: string;
+  paintPreviewAlt: (brand: string, name: string) => string;
+  closePreview: string;
   tilesKicker: string;
   tilesTitle: string;
   add: string;
@@ -89,6 +93,10 @@ const hantUi: ProductsUi = {
   servicesTitle: "設計套餐",
   paintsKicker: "系列一 · 塗料",
   paintsTitle: "油漆與飾面",
+  paintPreviewHint: "將滑鼠移到油漆產品上，即可預覽此色塗在家居牆面的效果。",
+  paintPreviewCaption: "家居上色效果",
+  paintPreviewAlt: (brand, name) => `${brand} ${name} 塗於家居牆面的效果`,
+  closePreview: "關閉預覽",
   tilesKicker: "系列二 · 瓷磚與石材",
   tilesTitle: "瓷磚與石材",
   add: "加入",
@@ -150,6 +158,10 @@ const hansUi: ProductsUi = {
   servicesTitle: "设计套餐",
   paintsKicker: "系列一 · 涂料",
   paintsTitle: "油漆与饰面",
+  paintPreviewHint: "将鼠标移到油漆产品上，即可预览此色涂在家居墙面的效果。",
+  paintPreviewCaption: "家居上色效果",
+  paintPreviewAlt: (brand, name) => `${brand} ${name} 涂于家居墙面的效果`,
+  closePreview: "关闭预览",
   tilesKicker: "系列二 · 瓷砖与石材",
   tilesTitle: "瓷砖与石材",
   add: "加入",

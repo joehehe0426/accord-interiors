@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Phone, ArrowRight, Drop, ShieldCheck, Leaf, Sparkle, Crown, Swatches, PaintBrushBroad, SquaresFour, ShoppingCart, Plus, Minus, Trash, X } from "@phosphor-icons/react";
 import {
@@ -23,6 +23,10 @@ import {
   PRODUCTS_UI,
   type ProductLocale,
 } from "@/lib/products-i18n";
+import {
+  PaintHomePreview,
+  type PaintHomePreviewData,
+} from "./paint-home-preview";
 
 /* ─── Product Catalogue ─── */
 type Product = {
@@ -38,6 +42,7 @@ type Product = {
   accent: string;
   image: string;
   finishImage?: string;
+  paintedHomeImage?: string;
   tag?: string;
   description: string;
   specs: string[];
@@ -60,6 +65,7 @@ const products: Product[] = [
     swatch: "#7a6a5c",
     accent: "#e8d5a3",
     image: "/images/products/paint-edward-bulmer.jpg",
+    paintedHomeImage: "/images/products/painted-edward-bulmer.jpg",
     tag: "Rare",
     description:
       "The world's most expensive heritage paint, ground from natural pigments and bound with plant-based resins. Zero synthetic chemistry — the colour itself is the luxury. Made in small batches in Herefordshire.",
@@ -77,6 +83,7 @@ const products: Product[] = [
     swatch: "#c9b8a4",
     accent: "#a8874a",
     image: "/images/products/paint-san-marco.jpg",
+    paintedHomeImage: "/images/products/painted-san-marco.jpg",
     tag: "Artisan",
     description:
       "The original Venetian plaster, from the family firm that has made it since 1962. Marble dust and slaked lime, trowelled in layers and burnished to a depth no emulsion can imitate. Applied by our own specialists.",
@@ -94,6 +101,7 @@ const products: Product[] = [
     swatch: "#5d6b63",
     accent: "#e8d5a3",
     image: "/images/products/paint-novacolor.jpg",
+    paintedHomeImage: "/images/products/painted-novacolor.jpg",
     tag: "Italian",
     description:
       "Italian mineral plaster with a subtle metallic depth that shifts with the light. The finish of choice for boutique hotels and galleries — specified on our own hospitality projects.",
@@ -111,6 +119,7 @@ const products: Product[] = [
     swatch: "#35465f",
     accent: "#e8d5a3",
     image: "/images/products/paint-farrow-estate.jpg",
+    paintedHomeImage: "/images/products/painted-farrow-estate.jpg",
     tag: "Heritage",
     description:
       "The definitive English heritage emulsion. Deep, chalky colour depth achieved with high pigment load and minimal binder — the finish that made Farrow & Ball a byword for quiet luxury.",
@@ -128,6 +137,7 @@ const products: Product[] = [
     swatch: "#3b4146",
     accent: "#e8d5a3",
     image: "/images/products/paint-farrow-modern.jpg",
+    paintedHomeImage: "/images/products/painted-farrow-modern.jpg",
     description:
       "The hard-wearing sibling of Estate Emulsion. Advanced resin technology delivers a scrubbable, scuff-resistant finish without surrendering the signature deep matt surface.",
     specs: ["Water-based", "Scrubbable", "Class A wet abrasion", "132 colours"],
@@ -144,6 +154,7 @@ const products: Product[] = [
     swatch: "#93a199",
     accent: "#e8d5a3",
     image: "/images/products/paint-littlegreene.jpg",
+    paintedHomeImage: "/images/products/painted-littlegreene.jpg",
     tag: "Eco",
     description:
       "The best-selling intelligent emulsion from Britain's oldest decorative paint maker. Tougher than ordinary matt yet fully breathable — the professional decorator's default.",
@@ -161,6 +172,7 @@ const products: Product[] = [
     swatch: "#f4f1ec",
     accent: "#a8874a",
     image: "/images/products/paint-benjaminmoore.jpg",
+    paintedHomeImage: "/images/products/painted-benjaminmoore.jpg",
     description:
       "Benjamin Moore's flagship. Colour Lock technology delivers intense, fade-resistant colour in a single coat over most surfaces — the premium of choice in high-end HK renovations.",
     specs: ["Water-based", "Colour Lock", "Self-priming", "3,500+ colours"],
@@ -177,6 +189,7 @@ const products: Product[] = [
     swatch: "#d7cdbe",
     accent: "#e8d5a3",
     image: "/images/products/paint-bauwerk.jpg",
+    paintedHomeImage: "/images/products/painted-bauwerk.jpg",
     tag: "Artisan",
     description:
       "Swiss-crafted slaked-lime wash with a soft, velvety, living surface that deepens with age. Each coat is unique — no two walls finish the same. The rarest finish we carry.",
@@ -194,6 +207,7 @@ const products: Product[] = [
     swatch: "#e8e4da",
     accent: "#a8874a",
     image: "/images/products/paint-graphenstone.jpg",
+    paintedHomeImage: "/images/products/painted-graphenstone.jpg",
     tag: "Green",
     description:
       "Lime-based paint strengthened with graphene. Absorbs CO₂ as it cures, filters airborne pollutants, and carries the world's strictest environmental certifications.",
@@ -771,6 +785,77 @@ export function ProductsPage({ locale }: { locale: ProductLocale }) {
   const cart = useCart(region.currency);
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paintPreview, setPaintPreview] = useState<PaintHomePreviewData | null>(null);
+  const [paintPreviewAnchor, setPaintPreviewAnchor] = useState<DOMRect | null>(null);
+  const [paintPreviewInteractive, setPaintPreviewInteractive] = useState(false);
+  const paintPreviewCloseTimer = useRef<number | null>(null);
+  const paintPreviewAnchorEl = useRef<HTMLElement | null>(null);
+
+  const clearPaintPreviewTimer = useCallback(() => {
+    if (paintPreviewCloseTimer.current != null) {
+      window.clearTimeout(paintPreviewCloseTimer.current);
+      paintPreviewCloseTimer.current = null;
+    }
+  }, []);
+
+  const closePaintPreview = useCallback(() => {
+    clearPaintPreviewTimer();
+    setPaintPreview(null);
+    setPaintPreviewAnchor(null);
+    setPaintPreviewInteractive(false);
+    paintPreviewAnchorEl.current = null;
+  }, [clearPaintPreviewTimer]);
+
+  const keepPaintPreviewOpen = useCallback(() => {
+    clearPaintPreviewTimer();
+  }, [clearPaintPreviewTimer]);
+
+  const schedulePaintPreviewClose = useCallback(() => {
+    clearPaintPreviewTimer();
+    paintPreviewCloseTimer.current = window.setTimeout(() => {
+      closePaintPreview();
+    }, 280);
+  }, [clearPaintPreviewTimer, closePaintPreview]);
+
+  const openPaintPreview = useCallback(
+    (product: Product, anchorEl: HTMLElement, interactive: boolean) => {
+      if (!product.paintedHomeImage) return;
+      clearPaintPreviewTimer();
+      paintPreviewAnchorEl.current = anchorEl;
+      setPaintPreview({
+        brand: product.brand,
+        name: product.name,
+        swatch: product.swatch,
+        image: product.paintedHomeImage,
+        caption: ui.paintPreviewCaption,
+        alt: ui.paintPreviewAlt(product.brand, product.name),
+      });
+      setPaintPreviewAnchor(anchorEl.getBoundingClientRect());
+      setPaintPreviewInteractive(interactive);
+    },
+    [clearPaintPreviewTimer, ui],
+  );
+
+  useEffect(() => {
+    return () => clearPaintPreviewTimer();
+  }, [clearPaintPreviewTimer]);
+
+  useEffect(() => {
+    if (!paintPreview) return;
+
+    function syncAnchor() {
+      if (paintPreviewAnchorEl.current) {
+        setPaintPreviewAnchor(paintPreviewAnchorEl.current.getBoundingClientRect());
+      }
+    }
+
+    window.addEventListener("scroll", syncAnchor, true);
+    window.addEventListener("resize", syncAnchor);
+    return () => {
+      window.removeEventListener("scroll", syncAnchor, true);
+      window.removeEventListener("resize", syncAnchor);
+    };
+  }, [paintPreview]);
 
   function countrySelect(value: string) {
     const next = regionByCountryCode(value);
@@ -1029,6 +1114,7 @@ export function ProductsPage({ locale }: { locale: ProductLocale }) {
           <div className="mb-8">
             <p className="text-xs font-medium uppercase tracking-[0.3em] text-gold-dark">{ui.paintsKicker}</p>
             <h2 className="mt-2 font-serif text-2xl text-charcoal md:text-3xl">{ui.paintsTitle}</h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-charcoal/55">{ui.paintPreviewHint}</p>
           </div>
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {catalog.filter((p) => p.category === "paint").map((p) => {
@@ -1036,10 +1122,42 @@ export function ProductsPage({ locale }: { locale: ProductLocale }) {
               return (
                 <article
                   key={p.name}
-                  className="group flex flex-col overflow-hidden rounded-3xl border border-stone/40 bg-surface transition-all duration-500 hover:shadow-[0_20px_60px_-20px_rgba(42,42,42,0.2)]"
+                  className="group flex flex-col overflow-hidden rounded-3xl border border-stone/40 bg-surface transition-all duration-500 hover:shadow-[0_20px_60px_-20px_rgba(42,42,42,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                  tabIndex={0}
+                  onMouseEnter={(event) => {
+                    if (window.matchMedia("(hover: hover)").matches) {
+                      openPaintPreview(p, event.currentTarget, false);
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    if (window.matchMedia("(hover: hover)").matches) {
+                      schedulePaintPreviewClose();
+                    }
+                  }}
+                  onFocus={(event) => {
+                    openPaintPreview(p, event.currentTarget, false);
+                  }}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                      schedulePaintPreviewClose();
+                    }
+                  }}
                 >
                   {/* Photo */}
-                  <div className="relative h-52 overflow-hidden bg-background">
+                  <div
+                    className="relative h-52 overflow-hidden bg-background"
+                    onClick={(event) => {
+                      if (!window.matchMedia("(hover: hover)").matches) {
+                        event.stopPropagation();
+                        const card = event.currentTarget.closest("article");
+                        openPaintPreview(
+                          p,
+                          card instanceof HTMLElement ? card : event.currentTarget,
+                          true,
+                        );
+                      }
+                    }}
+                  >
                     <img
                       src={p.image}
                       alt={`${p.brand} ${p.name} — ${p.finish}`}
@@ -1060,6 +1178,11 @@ export function ProductsPage({ locale }: { locale: ProductLocale }) {
                     <p className="absolute bottom-5 left-6 font-mono text-xs tracking-wider text-white/80 drop-shadow-md">
                       {p.swatch}
                     </p>
+                    {p.paintedHomeImage ? (
+                      <span className="absolute top-5 right-5 rounded-full bg-black/30 px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-white/90 backdrop-blur-sm">
+                        {ui.paintPreviewCaption}
+                      </span>
+                    ) : null}
                   </div>
 
                   {/* Body */}
@@ -1261,6 +1384,16 @@ export function ProductsPage({ locale }: { locale: ProductLocale }) {
           </span>
         )}
       </button>
+
+      <PaintHomePreview
+        preview={paintPreview}
+        anchor={paintPreviewAnchor}
+        closeLabel={ui.closePreview}
+        interactive={paintPreviewInteractive}
+        onKeepOpen={keepPaintPreviewOpen}
+        onRequestClose={closePaintPreview}
+        onScheduleClose={schedulePaintPreviewClose}
+      />
 
       {/* Cart drawer */}
       <CartDrawer
