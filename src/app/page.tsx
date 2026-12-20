@@ -921,10 +921,10 @@ function Contact() {
                   <div>
                     <p className="text-sm text-white/50">董事</p>
                     <a
-                      href={"tel:+852" + "4485 6645".replace(" ", "")}
+                      href={"tel:+852" + "8435 1288".replace(" ", "")}
                       className="text-sm font-medium text-white transition-colors hover:text-gold-light"
                     >
-                      +852 4485 6645
+                      +852 8435 1288
                     </a>
                   </div>
                 </div>

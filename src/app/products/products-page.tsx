@@ -46,7 +46,7 @@ type Product = {
   currencies?: SiteCurrency[];
 };
 
-const LOCAL = "4485" + "6645"; // HK local number (8 digits)
+const LOCAL = "8435" + "1288"; // HK local number (8 digits)
 
 const products: Product[] = [
   {

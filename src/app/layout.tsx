@@ -78,7 +78,7 @@ const faqSchema = {
       description:
         "香港室內設計及工程公司，專注住宅、商業與酒店空間。",
       url: siteUrl,
-      telephone: "+852" + "44856645",
+      telephone: "+852" + "84351288",
       email: "accordinteriorscompanys@gmail.com",
       identifier: {
         "@type": "PropertyValue",

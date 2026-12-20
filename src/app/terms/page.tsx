@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-const LOCAL = "4485" + "6645"; // HK local number (8 digits)
+const LOCAL = "8435" + "1288"; // HK local number (8 digits)
 const siteUrl = "https://accordinterior.autragroupltd.com";
 
 export const metadata: Metadata = {
@@ -96,7 +96,7 @@ const sections = [
   {
     h: "11. Contact",
     body: [
-      "Questions about these Terms: +852 4485 6645 · accordinteriorscompanys@gmail.com · Flat 1413, 14/F, Sheung Lai House, Sheung Tak Est, TKO, Hong Kong.",
+      "Questions about these Terms: +852 8435 1288 · accordinteriorscompanys@gmail.com · Flat 1413, 14/F, Sheung Lai House, Sheung Tak Est, TKO, Hong Kong.",
     ],
   },
 ];
