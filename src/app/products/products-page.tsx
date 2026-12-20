@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Phone, ArrowRight, Drop, ShieldCheck, Leaf, Sparkle, Crown, Swatches, PaintBrushBroad, SquaresFour, ShoppingCart, Plus, Minus, Trash, X } from "@phosphor-icons/react";
 import {
@@ -27,6 +27,16 @@ import {
   PaintHomePreview,
   type PaintHomePreviewData,
 } from "./paint-home-preview";
+
+function clickStartedOnButton(event: {
+  target: EventTarget | null;
+  nativeEvent: MouseEvent;
+}) {
+  if (event.nativeEvent.composedPath().some((node) => node instanceof HTMLButtonElement)) {
+    return true;
+  }
+  return event.target instanceof Element && Boolean(event.target.closest("button"));
+}
 
 /* ─── Product Catalogue ─── */
 type Product = {
@@ -786,42 +796,17 @@ export function ProductsPage({ locale }: { locale: ProductLocale }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paintPreview, setPaintPreview] = useState<PaintHomePreviewData | null>(null);
-  const [paintPreviewAnchor, setPaintPreviewAnchor] = useState<DOMRect | null>(null);
-  const [paintPreviewInteractive, setPaintPreviewInteractive] = useState(false);
-  const paintPreviewCloseTimer = useRef<number | null>(null);
-  const paintPreviewAnchorEl = useRef<HTMLElement | null>(null);
-
-  const clearPaintPreviewTimer = useCallback(() => {
-    if (paintPreviewCloseTimer.current != null) {
-      window.clearTimeout(paintPreviewCloseTimer.current);
-      paintPreviewCloseTimer.current = null;
-    }
-  }, []);
+  const [paintPreviewReturnFocus, setPaintPreviewReturnFocus] =
+    useState<HTMLElement | null>(null);
 
   const closePaintPreview = useCallback(() => {
-    clearPaintPreviewTimer();
     setPaintPreview(null);
-    setPaintPreviewAnchor(null);
-    setPaintPreviewInteractive(false);
-    paintPreviewAnchorEl.current = null;
-  }, [clearPaintPreviewTimer]);
-
-  const keepPaintPreviewOpen = useCallback(() => {
-    clearPaintPreviewTimer();
-  }, [clearPaintPreviewTimer]);
-
-  const schedulePaintPreviewClose = useCallback(() => {
-    clearPaintPreviewTimer();
-    paintPreviewCloseTimer.current = window.setTimeout(() => {
-      closePaintPreview();
-    }, 280);
-  }, [clearPaintPreviewTimer, closePaintPreview]);
+  }, []);
 
   const openPaintPreview = useCallback(
-    (product: Product, anchorEl: HTMLElement, interactive: boolean) => {
+    (product: Product, returnFocus: HTMLElement | null) => {
       if (!product.paintedHomeImage) return;
-      clearPaintPreviewTimer();
-      paintPreviewAnchorEl.current = anchorEl;
+      setPaintPreviewReturnFocus(returnFocus);
       setPaintPreview({
         brand: product.brand,
         name: product.name,
@@ -830,32 +815,9 @@ export function ProductsPage({ locale }: { locale: ProductLocale }) {
         caption: ui.paintPreviewCaption,
         alt: ui.paintPreviewAlt(product.brand, product.name),
       });
-      setPaintPreviewAnchor(anchorEl.getBoundingClientRect());
-      setPaintPreviewInteractive(interactive);
     },
-    [clearPaintPreviewTimer, ui],
+    [ui],
   );
-
-  useEffect(() => {
-    return () => clearPaintPreviewTimer();
-  }, [clearPaintPreviewTimer]);
-
-  useEffect(() => {
-    if (!paintPreview) return;
-
-    function syncAnchor() {
-      if (paintPreviewAnchorEl.current) {
-        setPaintPreviewAnchor(paintPreviewAnchorEl.current.getBoundingClientRect());
-      }
-    }
-
-    window.addEventListener("scroll", syncAnchor, true);
-    window.addEventListener("resize", syncAnchor);
-    return () => {
-      window.removeEventListener("scroll", syncAnchor, true);
-      window.removeEventListener("resize", syncAnchor);
-    };
-  }, [paintPreview]);
 
   function countrySelect(value: string) {
     const next = regionByCountryCode(value);
@@ -1122,42 +1084,26 @@ export function ProductsPage({ locale }: { locale: ProductLocale }) {
               return (
                 <article
                   key={p.name}
-                  className="group flex flex-col overflow-hidden rounded-3xl border border-stone/40 bg-surface transition-all duration-500 hover:shadow-[0_20px_60px_-20px_rgba(42,42,42,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                  tabIndex={0}
-                  onMouseEnter={(event) => {
-                    if (window.matchMedia("(hover: hover)").matches) {
-                      openPaintPreview(p, event.currentTarget, false);
-                    }
-                  }}
-                  onMouseLeave={() => {
-                    if (window.matchMedia("(hover: hover)").matches) {
-                      schedulePaintPreviewClose();
-                    }
-                  }}
-                  onFocus={(event) => {
-                    openPaintPreview(p, event.currentTarget, false);
-                  }}
-                  onBlur={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                      schedulePaintPreviewClose();
-                    }
-                  }}
+                  className={`group flex flex-col overflow-hidden rounded-3xl border border-stone/40 bg-surface transition-all duration-500 hover:shadow-[0_20px_60px_-20px_rgba(42,42,42,0.2)] ${
+                    p.paintedHomeImage ? "cursor-pointer" : ""
+                  }`}
+                  onClick={
+                    p.paintedHomeImage
+                      ? (event) => {
+                          if (clickStartedOnButton(event)) return;
+                          const pill = event.currentTarget.querySelector(
+                            "button[data-paint-preview]",
+                          );
+                          openPaintPreview(
+                            p,
+                            pill instanceof HTMLButtonElement ? pill : null,
+                          );
+                        }
+                      : undefined
+                  }
                 >
                   {/* Photo */}
-                  <div
-                    className="relative h-52 overflow-hidden bg-background"
-                    onClick={(event) => {
-                      if (!window.matchMedia("(hover: hover)").matches) {
-                        event.stopPropagation();
-                        const card = event.currentTarget.closest("article");
-                        openPaintPreview(
-                          p,
-                          card instanceof HTMLElement ? card : event.currentTarget,
-                          true,
-                        );
-                      }
-                    }}
-                  >
+                  <div className="relative h-52 overflow-hidden bg-background">
                     <img
                       src={p.image}
                       alt={`${p.brand} ${p.name} — ${p.finish}`}
@@ -1179,9 +1125,22 @@ export function ProductsPage({ locale }: { locale: ProductLocale }) {
                       {p.swatch}
                     </p>
                     {p.paintedHomeImage ? (
-                      <span className="absolute top-5 right-5 rounded-full bg-black/30 px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-white/90 backdrop-blur-sm">
-                        {ui.paintPreviewCaption}
-                      </span>
+                      <button
+                        type="button"
+                        data-paint-preview={p.name}
+                        aria-haspopup="dialog"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openPaintPreview(p, event.currentTarget);
+                        }}
+                        className="absolute right-5 bottom-5 rounded-full border border-white/70 bg-black/40 px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                      >
+                        {ui.paintPreviewCta}
+                        <span className="sr-only">
+                          {" "}
+                          {p.brand} {p.name}
+                        </span>
+                      </button>
                     ) : null}
                   </div>
 
@@ -1216,12 +1175,19 @@ export function ProductsPage({ locale }: { locale: ProductLocale }) {
                           </p>
                         ) : null}
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div
+                        className="flex items-center gap-3"
+                        onClick={(event) => event.stopPropagation()}
+                      >
                         <p className="text-lg font-medium text-charcoal">
                           {formatMoney(p.price, "hkd")}
                         </p>
                         <button
-                          onClick={() => cart.add(p)}
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            cart.add(p);
+                          }}
                           disabled={region.currency !== "hkd"}
                           className="inline-flex items-center gap-1.5 rounded-full bg-charcoal px-4 py-2 text-xs font-medium text-background transition-colors hover:bg-gold-dark disabled:cursor-not-allowed disabled:opacity-40"
                           aria-label={ui.addAria(p.brand, p.name)}
@@ -1387,12 +1353,9 @@ export function ProductsPage({ locale }: { locale: ProductLocale }) {
 
       <PaintHomePreview
         preview={paintPreview}
-        anchor={paintPreviewAnchor}
         closeLabel={ui.closePreview}
-        interactive={paintPreviewInteractive}
-        onKeepOpen={keepPaintPreviewOpen}
+        restoreFocus={paintPreviewReturnFocus}
         onRequestClose={closePaintPreview}
-        onScheduleClose={schedulePaintPreviewClose}
       />
 
       {/* Cart drawer */}
