@@ -20,7 +20,7 @@ const sections = [
   {
     h: "1. Who we are",
     body: [
-      "Accord Interiors Company (BR No. 25453531) is a Hong Kong-based interior design and build studio, registered at Flat 1413, 14/F, Sheung Lai House, Sheung Tak Est, TKO, Hong Kong (\"we\", \"us\", \"our\").",
+      "Accord Interiors Company (BR No. 25453531) is a Hong Kong-based interior design and build studio, registered at 新界荃灣沙咀道66號1304室 (\"we\", \"us\", \"our\").",
       "This policy explains what personal data we collect, why we collect it, and how we handle it in accordance with the Hong Kong Personal Data (Privacy) Ordinance (Cap. 486) (the \"Ordinance\").",
     ],
   },
@@ -85,7 +85,7 @@ const sections = [
       "For any questions about this policy or your personal data, contact us:",
       "• Phone: +852 8435 1288",
       "• Email: accordinteriorscompanys@gmail.com",
-      "• Address: Flat 1413, 14/F, Sheung Lai House, Sheung Tak Est, TKO, Hong Kong",
+      "• Address: 新界荃灣沙咀道66號1304室",
       "We may update this policy from time to time; the current version will always be published on this page.",
     ],
   },

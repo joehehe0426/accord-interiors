@@ -89,15 +89,15 @@ const faqSchema = {
       image: `${siteUrl}/images/logo.png`,
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Flat 1413, 14/F, Sheung Lai House, Sheung Tak Est",
-        addressLocality: "TKO",
+        streetAddress: "新界荃灣沙咀道66號1304室",
+        addressLocality: "Tsuen Wan",
         addressRegion: "Hong Kong",
         addressCountry: "HK",
       },
       geo: {
         "@type": "GeoCoordinates",
-        latitude: 22.3072,
-        longitude: 114.2529,
+        latitude: 22.3727,
+        longitude: 114.1095,
       },
       knowsAbout: [
         "Interior Design",
@@ -147,7 +147,7 @@ const faqSchema = {
           name: "Is Accord Interiors based in Hong Kong?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes, Accord Interiors is a Hong Kong-based design-and-build studio. Our office is located in TKO, and we serve clients across Hong Kong including Hung Hom, Kowloon Tong, Sai Kung, and the Southern District.",
+            text: "Yes, Accord Interiors is a Hong Kong-based design-and-build studio. Our office is located at 新界荃灣沙咀道66號1304室, and we serve clients across Hong Kong including Hung Hom, Kowloon Tong, Sai Kung, and the Southern District.",
           },
         },
         {

@@ -909,7 +909,7 @@ function Contact() {
                   <div>
                     <p className="text-sm font-medium text-white">Accord Interiors Company</p>
                     <p className="mt-0.5 text-sm text-white/50">
-                      將軍澳尚德邨尚禮樓 14 樓 1413 室
+                      新界荃灣沙咀道66號1304室
                       <br />
                       香港
                     </p>

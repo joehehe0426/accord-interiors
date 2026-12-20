@@ -96,7 +96,7 @@ const sections = [
   {
     h: "11. Contact",
     body: [
-      "Questions about these Terms: +852 8435 1288 · accordinteriorscompanys@gmail.com · Flat 1413, 14/F, Sheung Lai House, Sheung Tak Est, TKO, Hong Kong.",
+      "Questions about these Terms: +852 8435 1288 · accordinteriorscompanys@gmail.com · 新界荃灣沙咀道66號1304室.",
     ],
   },
 ];
